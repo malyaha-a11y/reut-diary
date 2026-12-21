@@ -53,6 +53,7 @@ header{padding:calc(12px + env(safe-area-inset-top)) 0 0}
 .who{display:flex;align-items:center;gap:6px;font-size:13px;color:#128C4B;font-weight:700}
 .icon{width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;font-size:22px;font-weight:900;flex:none}
 .today-btn{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:14px;flex:none}
+.legend[hidden],.quick[hidden]{display:none!important}
 .legend{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .legend button{flex:none;display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}
 .legend button.off{opacity:.38;text-decoration:line-through}
@@ -239,7 +240,7 @@ label.l{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
       <button class="icon" id="next" aria-label="הבא">‹</button>
     </div>
     <div class="row" style="justify-content:center;margin-bottom:10px"><button class="today-btn" id="goToday">חזרה להיום</button></div>
-    <div class="legend" id="legend"></div>
+    <div class="legend" id="legend" hidden></div>
     <div id="calBody"></div>
   </section>
 
@@ -325,7 +326,7 @@ label.l{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
     <h2 id="shTitle" style="font-size:22px;margin-bottom:10px">הוספה</h2>
     <div class="kind"><button data-k="event">אירוע ביומן</button><button data-k="task">משימה לביצוע</button></div>
 
-    <label class="l" for="fTitle">מה?</label>
+    <label class="l" for="fTitle" id="fTitleL">שם האירוע</label>
     <div class="titlerow">
       <input type="text" id="fTitle" placeholder="למשל: תספורת לבונו">
       <button class="mic" id="mic" aria-label="הקלטה בקול"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -338,7 +339,7 @@ label.l{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
     <div id="evFields">
       <label class="l" for="fDate">תאריך</label>
       <input type="date" id="fDate">
-      <div class="quick" id="evQuick"></div>
+      <div class="quick" id="evQuick" hidden></div>
       <div class="g2" style="margin-top:4px">
         <div><label class="l" for="fStart">משעה</label><input type="time" id="fStart" step="900"></div>
         <div><label class="l" for="fEnd">עד שעה</label><input type="time" id="fEnd" step="900"></div>
@@ -453,7 +454,7 @@ let S;
 function load(){
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!S.cats){const d=sampleData();S={v:2,cats:DEF_CATS.map(c=>({...c})),events:d.events,tasks:d.tasks,hidden:[]}}
-  S.hidden=S.hidden||[];S.contacts=S.contacts||[];
+  S.hidden=[];S.contacts=S.contacts||[];
   /* 21/12/2026: three urgency levels became two (2 = דחוף, 1 = לטיפול) */
   if((S.v||1)<2){for(const x of S.tasks)x.urg=x.urg===3?2:1;S.v=2;save()}
 }
@@ -642,7 +643,7 @@ function openSheet(kind,item){
 function closeSheet(){$('scrim').classList.remove('open');$('sheet').classList.remove('open');stopMic()}
 function sheetKind(){
   document.querySelectorAll('.kind button').forEach(b=>b.classList.toggle('on',b.dataset.k===F.kind));
-  $('evFields').hidden=F.kind!=='event';$('tkFields').hidden=F.kind!=='task';
+  $('evFields').hidden=F.kind!=='event';$('fTitleL').textContent=F.kind==='event'?'שם האירוע':'שם המשימה';$('tkFields').hidden=F.kind!=='task';
   $('fCats').innerHTML=S.cats.map(c=>`<button data-fc="${esc(c.id)}" class="${F.cat===c.id?'on':''}" style="${F.cat===c.id?'background:'+esc(c.color):''}"><i class="dot" style="background:${esc(c.color)}"></i>${esc(c.name)}</button>`).join('');
   document.querySelectorAll('#fUrg button').forEach(b=>b.classList.toggle('on',+b.dataset.u===F.urg));
   const t=today(),q=[['היום',0],['מחר',1],['מחרתיים',2]];
@@ -836,7 +837,7 @@ $('addCat').onclick=()=>{const pal=['#00A6A6','#D4A017','#5B6CFF','#B5446E','#3D
 const backup=()=>JSON.stringify(S);
 $('bkDown').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='reut-diary-backup-'+ymd(today())+'.json';document.body.appendChild(a);a.click();a.remove();toast('קובץ הגיבוי ירד לטלפון')}catch(e){toast('ההורדה לא עבדה. נסי "העתקת הגיבוי"')}};
 $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backup());toast('הגיבוי הועתק. אפשר להדביק אותו בוואטסאפ לעצמך')}catch(e){$('bkText').value=backup();$('bkText').select();toast('הגיבוי מופיע בתיבה. העתיקי אותו משם')}};
-function restore(txt){let o;try{o=JSON.parse(txt);if(!o.cats||!o.events||!o.tasks)throw 0}catch(e){return toast('זה לא נראה כמו קובץ גיבוי של היומן')}ask('השחזור יחליף את כל מה שיש עכשיו ביומן. להמשיך?',()=>{S=o;S.hidden=S.hidden||[];save();render();toast('היומן שוחזר')},'כן, לשחזר')}
+function restore(txt){let o;try{o=JSON.parse(txt);if(!o.cats||!o.events||!o.tasks)throw 0}catch(e){return toast('זה לא נראה כמו קובץ גיבוי של היומן')}ask('השחזור יחליף את כל מה שיש עכשיו ביומן. להמשיך?',()=>{S=o;S.hidden=[];save();render();toast('היומן שוחזר')},'כן, לשחזר')}
 $('bkRestore').onclick=()=>restore($('bkText').value);
 $('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(restore);e.target.value=''};
 $('clearSample').onclick=()=>ask('למחוק את כל האירועים והמשימות לדוגמה?',()=>{S.events=S.events.filter(e=>!e.sample);S.tasks=S.tasks.filter(e=>!e.sample);save();render();toast('נתוני הדוגמה נמחקו')});
