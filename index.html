@@ -286,12 +286,6 @@ label.l{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
       <ol class="howto"><li>לוחצים על שלוש הנקודות למעלה</li><li>בוחרים "הוספה למסך הבית"</li><li>לוחצים "הוספה"</li></ol>
     </div>
     <div class="card">
-      <h3>אנשי קשר לוואטסאפ</h3>
-      <p>ספקים ולקוחות שאפשר לשלוח אליהם הודעה מוכנה מתוך משימה.</p>
-      <div id="ctEdit"></div>
-      <button class="small-btn" id="addCt">+ איש קשר</button>
-    </div>
-    <div class="card">
       <h3>איך היומן נראה</h3>      <p>בחרי את התצוגה של "היום".</p>
       <div class="looks" id="looks">
         <button data-look="timeline">ציר שעות<small>בלוקים לפי שעה</small></button>
@@ -373,12 +367,6 @@ label.l{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
       </div>
     </div>
 
-      <div id="waWrap">
-        <label class="l" for="fWho">שליחה בוואטסאפ (לא חובה)</label>
-        <select id="fWho"></select>
-        <div id="newWho" class="g2" style="margin-top:8px" hidden><input type="text" id="fWhoName" placeholder="שם, למשל: ספק RSH"><input type="tel" id="fWhoPhone" placeholder="טלפון: 050..." inputmode="tel" dir="ltr"></div>
-        <div id="msgWrap" hidden><label class="l" for="fMsg">ההודעה המוכנה</label><textarea id="fMsg"></textarea><div class="hint">לחיצה על הכפתור הירוק ליד המשימה פותחת את וואטסאפ עם ההודעה הזו. נשאר רק ללחוץ "שלח".</div></div>
-      </div>
     <label class="l" for="fNote">הערה</label>
     <textarea id="fNote" placeholder="טלפון של הלקוח, סוג תספורת, מה להביא..."></textarea>
 
@@ -617,16 +605,11 @@ function renderArch(){
 /* ---------- WhatsApp: a ready message to a contact ---------- */
 const WA_SVG='<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>';
 const defMsg=t=>'היי, אני צריכה '+t;
-const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);return d};
-const contact=id=>S.contacts.find(c=>c.id===id);
-function waBtn(x){const c=x.who&&contact(x.who);if(!c||!waNum(c.phone))return'';
-  return `<a class="wa" href="https://wa.me/${waNum(c.phone)}?text=${encodeURIComponent(x.msg||defMsg(x.title))}" target="_blank" rel="noopener" aria-label="שליחה בוואטסאפ ל${esc(c.name)}" title="וואטסאפ ל${esc(c.name)}">${WA_SVG}</a>`}
-function fillWho(sel){$('fWho').innerHTML='<option value="">בלי</option>'+S.contacts.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')+'<option value="__new">+ איש קשר חדש</option>';$('fWho').value=sel&&contact(sel)?sel:''}
-function whoUI(){const v=$('fWho').value;$('newWho').hidden=v!=='__new';$('msgWrap').hidden=!v;if(v&&!$('fMsg').value.trim())$('fMsg').value=defMsg($('fTitle').value.trim()||'...')}
-$('fWho').addEventListener('change',whoUI);
+/* no contact needed: WhatsApp opens, she picks who to send to and can edit the text */
+function waBtn(x){
+  return `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(defMsg(x.title))}" target="_blank" rel="noopener" aria-label="שליחה בוואטסאפ" title="שליחה בוואטסאפ">${WA_SVG}</a>`}
 
 function renderSet(){
-  $('ctEdit').innerHTML=S.contacts.length?S.contacts.map(c=>`<div class="catrow"><input type="text" value="${esc(c.name)}" data-ctn="${esc(c.id)}" aria-label="שם"><input type="tel" dir="ltr" value="${esc(c.phone)}" data-ctp="${esc(c.id)}" aria-label="טלפון" style="width:9.5em;flex:none"><button class="x" data-ctd="${esc(c.id)}" aria-label="מחיקת איש הקשר">×</button></div>`).join(''):'<p style="margin:0 0 8px">עוד אין אנשי קשר. מוסיפים כאן, או ישר מתוך משימה.</p>';
   document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('on',b.dataset.look===(S.look||'timeline')));
   $('catEdit').innerHTML=S.cats.map(c=>`<div class="catrow"><input type="color" value="${esc(c.color)}" data-cc="${esc(c.id)}" aria-label="צבע"><input type="text" value="${esc(c.name)}" data-cn="${esc(c.id)}" aria-label="שם הנושא"><button class="x" data-cd="${esc(c.id)}" aria-label="מחיקת הנושא">×</button></div>`).join('');
 }
@@ -649,7 +632,7 @@ function openSheet(kind,item){
   $('shTitle').textContent=item?'עריכה':'הוספה';
   $('fTitle').value=F.title||'';$('fNote').value=F.note||'';
   $('fDate').value=F.date||ymd(base);$('fStart').value=F.start||'09:00';$('fEnd').value=F.end||'';
-  $('fDue').value=F.due||'';fillWho(F.who||'');$('fMsg').value=F.msg||'';$('fWhoName').value='';$('fWhoPhone').value='';whoUI();$('fRep').value='0';
+  $('fDue').value=F.due||'';$('fRep').value='0';
   $('del').hidden=!item;$('repWrap').hidden=!!item;
   document.querySelectorAll('.kind button').forEach(b=>b.hidden=!!item&&b.dataset.k!==kind);
   sheetKind();
@@ -659,7 +642,7 @@ function openSheet(kind,item){
 function closeSheet(){$('scrim').classList.remove('open');$('sheet').classList.remove('open');stopMic()}
 function sheetKind(){
   document.querySelectorAll('.kind button').forEach(b=>b.classList.toggle('on',b.dataset.k===F.kind));
-  $('evFields').hidden=F.kind!=='event';$('waWrap').hidden=F.kind!=='task';$('tkFields').hidden=F.kind!=='task';
+  $('evFields').hidden=F.kind!=='event';$('tkFields').hidden=F.kind!=='task';
   $('fCats').innerHTML=S.cats.map(c=>`<button data-fc="${esc(c.id)}" class="${F.cat===c.id?'on':''}" style="${F.cat===c.id?'background:'+esc(c.color):''}"><i class="dot" style="background:${esc(c.color)}"></i>${esc(c.name)}</button>`).join('');
   document.querySelectorAll('#fUrg button').forEach(b=>b.classList.toggle('on',+b.dataset.u===F.urg));
   const t=today(),q=[['היום',0],['מחר',1],['מחרתיים',2]];
@@ -682,11 +665,7 @@ $('save').onclick=()=>{
       if(rep)for(let d=addD(pd(date),rep);d<=lim;d=addD(d,rep))S.events.push({id:uid(),...o,date:ymd(d),grp})}
     if(tab==='cal'&&view!=='month')cur=pd(date);sel=pd(date);
   }else{
-    let who=$('fWho').value;
-    if(who==='__new'){const nm=$('fWhoName').value.trim(),ph=$('fWhoPhone').value.trim();
-      if(!nm||ph.replace(/\D/g,'').length<9){toast('כתבי שם ומספר טלפון של איש הקשר');return}
-      const c={id:uid(),name:nm,phone:ph};S.contacts.push(c);who=c.id}
-    const o={title,note,cat:F.cat,due:$('fDue').value,urg:F.urg,who:who||'',msg:who?($('fMsg').value.trim()||defMsg(title)):''};
+    const o={title,note,cat:F.cat,due:$('fDue').value,urg:F.urg};
     if(F.edit){Object.assign(S.tasks.find(e=>e.id===F.id),o);delete S.tasks.find(e=>e.id===F.id).sample}
     else S.tasks.push({id:uid(),...o,done:false});
   }
@@ -712,6 +691,14 @@ function parseSpeech(txt){
   s=s.replace(/(\s)([בל])\s*-?\s*(\d)/g,'$1$2-$3');
   const cut=x=>{s=s.replace(x,' ')};
   cut(/^\s*(?:תוסיפי|תוסיף|הוסיפי|הוסף|תכניסי|תכניס|הכניסי|הכנס|תרשמי|תרשום|רשמי|רשום|תקבעי|תקבע|קבעי|קבע|תשבצי|תשבץ|שבצי|שבץ)(?:\s+לי)?(?:\s+(?:את|ביומן|ליומן|אירוע|פגישה))*/);
+  /* contact details go to the note: everything from "איש קשר / טלפון / הערה..." onward, and any phone number */
+  let note='';
+  const mk=s.match(/(?:^|\s)(?:עם\s+)?(איש קשר|אשת קשר|איש הקשר|טלפון|מספר טלפון|מספר|נייד|הערה|הערות|בעלים|הבעלים|לציין|פרטים)(?=[\s:]|$)/);
+  if(mk){note=s.slice(mk.index).replace(/\s+/g,' ').trim();s=s.slice(0,mk.index)+' '}
+  const phRe=/(?:\+?972|0)(?:[\s-]?\d){8,10}/;const ph=s.match(phRe);
+  if(ph){const w=s.slice(0,ph.index).trim().split(/\s+/),prev=w[w.length-1]||'';
+    note=((note?note+' · ':'')+ph[0].trim()).trim();s=s.slice(0,ph.index)+' '+s.slice(ph.index+ph[0].length)}
+  note=note.replace(/^(איש קשר|אשת קשר|איש הקשר)\s*:?\s*/,'איש קשר: ');
   if(/^\s*(?:משימה|תזכורת)/.test(s)){kind='task';cut(/^\s*(?:משימה|תזכורת)\s*:?/)}
   if(/דחוף( מאוד)?/.test(s)){urg=2;kind='task';cut(/דחוף( מאוד)?/)}else if(/(^|\s)לטיפול(\s|$)/.test(s)){urg=1;kind='task';cut(/(^|\s)לטיפול(?=\s|$)/)}
   if(/מחרתיים/.test(s)){date=addD(t,2);cut(/ב?מחרתיים/)}else if(/(^|\s)ב?מחר(\s|$)/.test(s)){date=addD(t,1);cut(/(^|\s)ב?מחר(?=\s|$)/)}else if(/(^|\s)ב?היום(\s|$)/.test(s)){date=t;cut(/(^|\s)ב?היום(?=\s|$)/)}
@@ -743,12 +730,13 @@ function parseSpeech(txt){
   for(const cc of S.cats){const words=[...(cc.kw||[]),...cc.name.split(/\s+/).filter(w=>w.length>2)];if(words.some(w=>txt.includes(w))){c=cc.id;break}}
   let title=s.replace(/\s+/g,' ').trim().replace(/^(?:את|ל|ב|עם)\s+/,'').replace(/\s+(?:ב|ל|עד|את|של)$/,'').trim();
   if(!title)title=c?cat(c).name:'אירוע';
-  return{title,date,time,urg,cat:c,kind};
+  return{title,date,time,urg,cat:c,kind,note};
 }
 function applyParsed(p){
   if(p.kind&&p.kind!==F.kind&&!F.edit){F.kind=p.kind}
   if(p.cat)F.cat=p.cat;if(p.urg)F.urg=p.urg;
   if(p.title)$('fTitle').value=p.title;
+  if(p.note){const n=$('fNote');n.value=n.value.trim()?n.value.trim()+'\n'+p.note:p.note}
   if(p.date){$('fDate').value=ymd(p.date);if(F.kind==='task')$('fDue').value=ymd(p.date)}
   if(p.time){$('fStart').value=p.time;$('fEnd').value=hm(Math.min(mins(p.time)+60,23*60+45))}
   sheetKind();
@@ -769,30 +757,34 @@ $('mic').onclick=()=>{
   }catch(e){stopMic();fallback()}
 };
 /* ---------- personal assistant: one sentence -> straight into the diary ---------- */
-let aRec=null;
+let aRec=null,aLast={k:'',t:0};
+/* stop listening for good: its late 'end' must not add the event a second time */
+function aKill(){if(aRec){const r=aRec;aRec=null;r.onresult=r.onend=r.onerror=null;try{r.abort()}catch(e){}}$('aMic').classList.remove('rec')}
 function aStop(){try{aRec&&aRec.stop()}catch(e){}$('aMic').classList.remove('rec')}
 function aListen(){
   const fb=()=>{$('aHint').textContent='ההקלטה מהדף לא זמינה כאן. לחצי בשדה, ואז על המיקרופון שבמקלדת של הטלפון.';$('aText').focus()};
   if(!SR)return fb();
-  try{aRec=new SR();aRec.lang='he-IL';aRec.interimResults=true;let fin='';
-    aRec.onresult=e=>{let x='';for(const r of e.results)x+=r[0].transcript;$('aText').value=x;if(e.results[e.results.length-1].isFinal)fin=x};
-    aRec.onerror=()=>{aStop();fb()};
-    aRec.onend=()=>{$('aMic').classList.remove('rec');if(fin.trim())aAdd(fin)};
-    aRec.start();$('aMic').classList.add('rec');$('aHint').textContent='מקשיבה... דברי עכשיו';
+  aKill();
+  try{const r=aRec=new SR();r.lang='he-IL';r.interimResults=true;let fin='';
+    r.onresult=e=>{if(r!==aRec)return;let x='';for(const r of e.results)x+=r[0].transcript;$('aText').value=x;if(e.results[e.results.length-1].isFinal)fin=x};
+    r.onerror=()=>{if(r!==aRec)return;aKill();fb()};
+    r.onend=()=>{if(r!==aRec)return;aRec=null;$('aMic').classList.remove('rec');if(fin.trim())aAdd(fin)};
+    r.start();$('aMic').classList.add('rec');$('aHint').textContent='מקשיבה... דברי עכשיו';
   }catch(e){aStop();fb()}
 }
 function aOpen(){$('aText').value='';$('aHint').textContent='דברי או כתבי משפט אחד, והוא נכנס ישר ליומן.';$('asst').classList.add('open');aListen()}
-function aCloseFn(){aStop();$('asst').classList.remove('open')}
+function aCloseFn(){aKill();$('asst').classList.remove('open')}
 function aAdd(txt){
   txt=(txt||'').trim();if(!txt){$('aText').focus();return}
+  aKill();if(txt===aLast.k&&Date.now()-aLast.t<15000)return;aLast={k:txt,t:Date.now()};
   const p=parseSpeech(txt);aCloseFn();
   if(p.kind==='task'){
-    const it={id:uid(),title:p.title,note:'',cat:p.cat||'',due:p.date?ymd(p.date):'',urg:p.urg||1,done:false};
+    const it={id:uid(),title:p.title,note:p.note||'',cat:p.cat||'',due:p.date?ymd(p.date):'',urg:p.urg||1,done:false};
     S.tasks.push(it);save();render();
     return toast('נוספה משימה: '+it.title,()=>{S.tasks=S.tasks.filter(x=>x!==it);save();render()})}
   if(!p.time){openSheet('event');applyParsed(p);$('micHint').textContent='לא שמעתי שעה. בחרי שעה ולחצי שמירה.';return}
   const d=p.date||today();
-  const it={id:uid(),title:p.title,note:'',cat:p.cat||'',date:ymd(d),start:p.time,end:hm(Math.min(mins(p.time)+60,23*60+45))};
+  const it={id:uid(),title:p.title,note:p.note||'',cat:p.cat||'',date:ymd(d),start:p.time,end:hm(Math.min(mins(p.time)+60,23*60+45))};
   S.events.push(it);save();
   if(tab!=='cal')setTab('cal');view='day';cur=pd(it.date);sel=cur;render();scrollTo(0,0);
   toast('נוסף: '+it.title+' · '+DAYS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' בשעה '+it.start,()=>{S.events=S.events.filter(x=>x!==it);save();render()});
@@ -840,9 +832,6 @@ $('fab').onclick=()=>openSheet(tab==='tasks'?'task':'event');
 $('catEdit').addEventListener('input',e=>{const el=e.target;
   if(el.dataset.cc){S.cats.find(c=>c.id===el.dataset.cc).color=el.value;save()}
   if(el.dataset.cn){S.cats.find(c=>c.id===el.dataset.cn).name=el.value;save()}});
-$('ctEdit').addEventListener('input',e=>{const el=e.target,c=contact(el.dataset.ctn||el.dataset.ctp);if(!c)return;if(el.dataset.ctn)c.name=el.value;else c.phone=el.value;save()});
-$('ctEdit').addEventListener('click',e=>{const b=e.target.closest('[data-ctd]');if(!b)return;const c=contact(b.dataset.ctd);ask('למחוק את "'+c.name+'" מאנשי הקשר?',()=>{S.contacts=S.contacts.filter(x=>x!==c);save();render()})});
-$('addCt').onclick=()=>{S.contacts.push({id:uid(),name:'',phone:''});save();render();const ins=document.querySelectorAll('[data-ctn]');ins[ins.length-1].focus()};
 $('addCat').onclick=()=>{const pal=['#00A6A6','#D4A017','#5B6CFF','#B5446E','#3D8C40'];S.cats.push({id:uid(),name:'נושא חדש',color:pal[S.cats.length%pal.length],kw:[]});save();render();const ins=document.querySelectorAll('[data-cn]');const l=ins[ins.length-1];l.focus();l.select()};
 const backup=()=>JSON.stringify(S);
 $('bkDown').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='reut-diary-backup-'+ymd(today())+'.json';document.body.appendChild(a);a.click();a.remove();toast('קובץ הגיבוי ירד לטלפון')}catch(e){toast('ההורדה לא עבדה. נסי "העתקת הגיבוי"')}};
